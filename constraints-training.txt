@@ -1,0 +1,9 @@
+# Training environment. CUDA build suffixes depend on the GPU.
+torch==2.9.1
+torchvision==0.24.1
+numpy==2.5.4
+lpips==0.1.4
+pytorch-msssim==1.0.0
+open_clip_torch==3.3.0
+pillow==13.0.0
+pyyaml==6.0.3

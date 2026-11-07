@@ -1,0 +1,102 @@
+{
+  "status": "complete",
+  "new_rayleigh_rows": 2880,
+  "reused_awgn_rows": 2880,
+  "rows_per_model_per_channel": 1440,
+  "image_count": 24,
+  "snrs_db": [
+    -5,
+    1,
+    7,
+    13,
+    19,
+    25
+  ],
+  "checkpoint_hashes_unchanged": true,
+  "summary_snr7": [
+    {
+      "system": "B",
+      "channel": "awgn",
+      "snr_test": 7.0,
+      "psnr": 28.601388629277547,
+      "ssim": 0.8288713651398818,
+      "msssim": 0.9506602096060912,
+      "lpips": 0.19912650305777788,
+      "cls_top1_agree": 0.8125000000000001,
+      "cls_top5_agree": 0.9958333333333332,
+      "cls_kl": 0.2172282457429295,
+      "clip_cos": 0.9712732772032417
+    },
+    {
+      "system": "B",
+      "channel": "rayleigh",
+      "snr_test": 7.0,
+      "psnr": 26.940445860226955,
+      "ssim": 0.7659513639907042,
+      "msssim": 0.9022239614278079,
+      "lpips": 0.2751773561661442,
+      "cls_top1_agree": 0.6291666666666667,
+      "cls_top5_agree": 0.8916666666666667,
+      "cls_kl": 0.45750845633447157,
+      "clip_cos": 0.9178046586612859
+    },
+    {
+      "system": "C",
+      "channel": "awgn",
+      "snr_test": 7.0,
+      "psnr": 27.059022736549377,
+      "ssim": 0.8170401091376939,
+      "msssim": 0.9426580918331942,
+      "lpips": 0.14637177333546184,
+      "cls_top1_agree": 0.8166666666666668,
+      "cls_top5_agree": 1.0,
+      "cls_kl": 0.0747180788166588,
+      "clip_cos": 0.980213589221239
+    },
+    {
+      "system": "C",
+      "channel": "rayleigh",
+      "snr_test": 7.0,
+      "psnr": 24.9412078777949,
+      "ssim": 0.7576114458963273,
+      "msssim": 0.8815035859122872,
+      "lpips": 0.22685950749243297,
+      "cls_top1_agree": 0.6833333333333335,
+      "cls_top5_agree": 0.9250000000000002,
+      "cls_kl": 0.38295613791997307,
+      "clip_cos": 0.9337709517528614
+    }
+  ],
+  "raw_sha256": {
+    "B_r1-24_s7_rayleigh.csv": "9ecbf5443c41f64537f23a6dc6967bc47cb9d3b9c150e73eb16c01e38eec3568",
+    "C_r1-24_s7_rayleigh.csv": "1f8099f712a05e5028ff11204e4f0c1a89121134248a35dacc9aff1ef4ce95db"
+  },
+  "dependencies": {
+    "torch": "2.9.1+cu128",
+    "torchvision": "0.24.1+cu128",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "pillow": "13.0.0",
+    "lpips": "0.1.4",
+    "open_clip_torch": "3.3.0"
+  },
+  "source_sha256": {
+    "p07\\__init__.py": "b8d3ea81f5992ac91a6b73091e1089ae3ba7426fd390b35b09e79be8ea7252a0",
+    "p07\\comm\\__init__.py": "340e70a4c1b816d51fe44013d7e2da15cfd3de0f95d2a5a5cdfc89dfc64bec77",
+    "p07\\comm\\channel.py": "e32005145681696300845831a0f95a8370fc5da8d0bde3f26d295fe08cd02831",
+    "p07\\comm\\rate.py": "51bc6f7a634dead709eb4a9212a7b419d49ce8f2ca1e2acc4ea0271d6477a5d0",
+    "p07\\comm\\separate.py": "badd7acbbb4b93563f4c34372a922c1e99fbb89e564752870d430d7b42122fa2",
+    "p07\\data.py": "a66a450fa1d87724441c5f083a388e209f4a997d96031bad986ed04f1b4d5663",
+    "p07\\evaluation.py": "d2f3d88791779cb5b20b7aa9bc3e4f31af9647df0f15135463f6f10ee7c7cde2",
+    "p07\\losses.py": "84dec75b283c1bc8cfa99b1bb63cc1258f1c4a216a884e49c1649dde37292193",
+    "p07\\metrics.py": "1a95ad4380ecbf639de98fafc25a48c5ab07bf3f4efc70b9ddef90af6770afe1",
+    "p07\\models\\__init__.py": "e00aa692578bc9a8672c814afce56270a5278eaf628b3ac80ea99fe046e0f1b1",
+    "p07\\models\\discriminator.py": "cc8f2e717b13a6545b1b2534bc657fd36a57ab34c96120b5de8d9fbecad9aeb3",
+    "p07\\models\\jscc.py": "fd65cb2ff57faef58cf6c09309f075ba6acee1546250f41fed6eeebea113650f",
+    "p07\\training.py": "dc9e358308012bc48f9b4be7cd41b345310ec551a1ea9702f7ba0566937897cd",
+    "p07\\utils.py": "5a2443688c16c6d64309bbadd931970f48a05a8483ea5d097aa55b7bc32ef1e6",
+    "scripts\\run_rayleigh_bonus.py": "ffe72b4385a5f7ebea8c504881b3ecff5c81767dc6823f14065ce31e56e22f68",
+    "scripts\\evaluate_learned.py": "88d813bc2066983b4055fffa2d9fa8e3cd365bdba30c6c1e187fbf6bb0b88d46"
+  }
+}

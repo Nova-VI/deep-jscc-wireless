@@ -1,0 +1,43 @@
+name: B_r1-24_s7
+system: B
+rho: 1/24
+model:
+  stages: 4
+  width: 192
+  act: gdn
+channel:
+  kind: awgn
+  snr_train: 7
+data:
+  root: data
+  train: div2k
+  train_dir: div2k/train_tiles
+  val_dir: div2k/valid_tiles
+  crop: 256
+  val_limit: null
+loss:
+  mse: 1.0
+train:
+  steps: 150000
+  stop_after: 46000
+  batch_size: 8
+  lr: 0.0001
+  lr_decay_at: 0.8
+  num_workers: 2
+  amp: false
+  init_from: null
+  adv_start: 0
+  disc_lr: 0.0001
+  log_every: 100
+  val_every: 2000
+  ckpt_every: 1000
+  seed: 0
+  grad_accum_steps: 2
+  early_stopping:
+    enabled: true
+    min_steps: 20000
+    patience: 6
+    min_relative_improvement: 0.005
+    lr_patience: 1
+    lr_factor: 0.5
+    min_lr: 1.0e-06

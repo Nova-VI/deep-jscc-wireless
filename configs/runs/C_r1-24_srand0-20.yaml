@@ -1,0 +1,46 @@
+name: C_r1-24_srand0-20
+system: C
+rho: 1/24
+model:
+  stages: 4
+  width: 192
+  act: gdn
+channel:
+  kind: awgn
+  snr_train:
+  - 0
+  - 20
+data:
+  root: data
+  train: div2k
+  train_dir: div2k/train_tiles
+  val_dir: div2k/valid_tiles
+  crop: 256
+  val_limit: null
+loss:
+  l1: 1.0
+  lpips: 1.0
+  sem: 0.1
+train:
+  steps: 5000
+  batch_size: 8
+  lr: 0.0001
+  lr_decay_at: 0.8
+  num_workers: 2
+  amp: false
+  init_from: B_r1-24_srand0-20
+  adv_start: 0
+  disc_lr: 0.0001
+  log_every: 100
+  val_every: 500
+  ckpt_every: 500
+  seed: 0
+  grad_accum_steps: 2
+  early_stopping:
+    enabled: true
+    min_steps: 2000
+    patience: 4
+    min_relative_improvement: 0.005
+    lr_patience: 1
+    lr_factor: 0.5
+    min_lr: 1.0e-06

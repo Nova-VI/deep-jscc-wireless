@@ -1,0 +1,20 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}\setsansfont{Arial}\setmonofont{Consolas}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,xcolor,hyperref,fancyhdr,caption}
+\definecolor{ink}{HTML}{20313D}\definecolor{teal}{HTML}{157F91}\definecolor{pale}{HTML}{EFF5F7}\definecolor{amber}{HTML}{94610B}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Projet 07: Learned Semantic Communication for Images and Video},pdfauthor={Ali Dridi, Aymen Chahed, Ghaith Gtari, Rayenne Abid}}
+\captionsetup{font=small,labelfont=bf,hypcap=false}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\renewcommand{\arraystretch}{1.15}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small PROJET 07 / SEMANTIC COMMUNICATION}\fancyhead[R]{\sffamily\small TP ARTICLE}
+\fancyfoot[L]{\sffamily\footnotesize INSAT / Future Mobile Networks}\fancyfoot[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\fig}[3]{\begin{center}\includegraphics[width=\linewidth,height=#3\textheight,keepaspectratio]{figures/#1.pdf}\captionof{figure}{#2}\label{fig:#1}\end{center}}
+\newcommand{\plate}[3]{\begin{center}\includegraphics[width=\linewidth,height=#3\textheight,keepaspectratio]{figures/#1.png}\captionof{figure}{#2}\label{fig:#1}\end{center}}
+\input{generated/final_tables.tex}
+\begin{document}
+\input{article_content.tex}
+\end{document}

@@ -1,0 +1,100 @@
+- id: train:B_r1-24_s7
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/B_r1-24_s7.yaml --device cuda
+  done_when: runs/B_r1-24_s7/done.json
+- id: train:C_r1-24_s7
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/C_r1-24_s7.yaml --device cuda
+  done_when: runs/C_r1-24_s7/done.json
+- id: train:B_r1-24_s1
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/B_r1-24_s1.yaml --device cuda
+  done_when: runs/B_r1-24_s1/done.json
+- id: train:C_r1-24_s1
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/C_r1-24_s1.yaml --device cuda
+  done_when: runs/C_r1-24_s1/done.json
+- id: train:B_r1-24_s13
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/B_r1-24_s13.yaml --device cuda
+  done_when: runs/B_r1-24_s13/done.json
+- id: train:C_r1-24_s13
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/C_r1-24_s13.yaml --device cuda
+  done_when: runs/C_r1-24_s13/done.json
+- id: train:B_r1-24_srand0-20
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/B_r1-24_srand0-20.yaml --device cuda
+  done_when: runs/B_r1-24_srand0-20/done.json
+- id: train:C_r1-24_srand0-20
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/C_r1-24_srand0-20.yaml --device cuda
+  done_when: runs/C_r1-24_srand0-20/done.json
+- id: train:B_r1-12_s7
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/B_r1-12_s7.yaml --device cuda
+  done_when: runs/B_r1-12_s7/done.json
+- id: train:C_r1-12_s7
+  priority: 1
+  gpu: true
+  cmd: python scripts/train.py --config configs/runs/C_r1-12_s7.yaml --device cuda
+  done_when: runs/C_r1-12_s7/done.json
+- id: eval-kodak:B_r1-24_s7
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/B_r1-24_s7 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/B_r1-24_s7.csv
+- id: eval-kodak:C_r1-24_s7
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/C_r1-24_s7 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/C_r1-24_s7.csv
+- id: eval-kodak:B_r1-24_s1
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/B_r1-24_s1 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/B_r1-24_s1.csv
+- id: eval-kodak:C_r1-24_s1
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/C_r1-24_s1 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/C_r1-24_s1.csv
+- id: eval-kodak:B_r1-24_s13
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/B_r1-24_s13 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/B_r1-24_s13.csv
+- id: eval-kodak:C_r1-24_s13
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/C_r1-24_s13 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/C_r1-24_s13.csv
+- id: eval-kodak:B_r1-24_srand0-20
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/B_r1-24_srand0-20 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/B_r1-24_srand0-20.csv
+- id: eval-kodak:C_r1-24_srand0-20
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/C_r1-24_srand0-20 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/C_r1-24_srand0-20.csv
+- id: eval-kodak:B_r1-12_s7
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/B_r1-12_s7 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/B_r1-12_s7.csv
+- id: eval-kodak:C_r1-12_s7
+  priority: 2
+  gpu: true
+  cmd: python scripts/evaluate_learned.py runs/C_r1-12_s7 --dataset kodak --batch 1 --device cuda
+  done_when: results/kodak/C_r1-12_s7.csv

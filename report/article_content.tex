@@ -1,0 +1,408 @@
+\begin{titlepage}
+\color{ink}
+\begin{center}
+\begin{minipage}[c]{0.25\linewidth}\includegraphics[width=\linewidth,height=26mm,keepaspectratio]{logos/carthage.png}\end{minipage}\hfill
+\begin{minipage}[c]{0.25\linewidth}\raggedleft\includegraphics[width=\linewidth,height=26mm,keepaspectratio]{logos/insat.jpg}\end{minipage}
+\par\vspace{9mm}
+{\sffamily\Large University of Carthage}\par\vspace{2mm}
+{\sffamily\large Institut National des Sciences Appliqu\'ees et de Technologie}\par
+{\sffamily\large INSAT}\par\vspace{17mm}
+{\sffamily\color{teal}\Large FUTURE MOBILE NETWORKS}\par\vspace{3mm}
+{\sffamily\large TP PROJECT 07}\par\vspace{12mm}
+{\fontsize{27}{33}\selectfont\bfseries Pixel Fidelity and\\Semantic Consistency\\in Learned Image and\\Video Transmission}\par
+\end{center}
+\vfill
+\noindent\begin{minipage}[t]{0.54\linewidth}
+{\sffamily\color{teal}\bfseries Prepared by}\par
+Ali Dridi\\Aymen Chahed\\Ghaith Gtari\\Rayenne Abid
+\end{minipage}\hfill\begin{minipage}[t]{0.39\linewidth}
+{\sffamily\color{teal}\bfseries Professor}\par
+Afif Meryem
+\end{minipage}
+\vspace{14mm}
+\begin{center}{\sffamily\large Academic year 2026--2027}\end{center}
+\end{titlepage}
+\pagenumbering{roman}
+\vspace*{15mm}
+\begin{abstract}
+Wireless image and video transmission must balance reconstruction fidelity against limited channel resources and noise. This work evaluates three software-simulated approaches: separate source and channel coding, pixel-oriented deep joint source-channel coding, and perceptual/semantic fine-tuning of the same neural architecture. The learned encoder transmits power-normalized complex symbols through a differentiable channel, while the semantic objective combines pixel, perceptual and pretrained visual-feature losses. Ten learned models are evaluated on 24 Kodak images, and four selected models are applied frame by frame to three short UVG clips at two channel-use ratios. At 7 dB and ratio 1/24, semantic fine-tuning lowers LPIPS-Alex by 26.5 percent while reducing PSNR by 1.54 dB; at ratio 1/12, the corresponding changes are 29.3 percent and 0.47 dB. Framewise video exhibits a similar perceptual-versus-pixel trade-off. An additional block-Rayleigh experiment, without retraining, reduces mean PSNR at 7 dB by 1.66 dB for the pixel-oriented model and 2.12 dB for the semantic model. Conventional coding remains competitive on clean channels. Unequal training exposure, limited scene coverage, semantic-proxy metrics and idealized receiver assumptions constrain the conclusions. The video evaluation measures frame quality. It does not measure temporal compression or inference speed.
+\end{abstract}
+\textbf{Keywords:} semantic communication; deep JSCC; perceptual loss; AWGN; Rayleigh fading; image and video transmission.
+\clearpage
+\pagenumbering{arabic}
+\section{Introduction}
+Transmitting every source bit correctly and preserving useful visual content are different
+objectives. Under a limited wireless channel-use budget, a receiver may retain recognizable
+objects while losing texture or exact pixel values. Semantic communication motivates
+evaluating this distinction rather than relying exclusively on symbol fidelity~\cite{qin}.
+It does not remove physical channel constraints, and visual-model agreement is not a
+general measure of meaning.
+
+We investigate how reconstruction changes when a pixel-oriented neural transceiver
+is fine-tuned with perceptual and semantic-feature losses, under the same architecture,
+channel-use budget and transmit-power rule. We compare a separated reference chain (A),
+MSE-trained deep JSCC (B), and perceptual/semantic fine-tuning (C). The study covers
+still images, short video sequences and block Rayleigh fading.
+
+We evaluate ten models on still images and apply four of them to video frames.
+The fading experiment tests how two AWGN-trained models respond to channel mismatch
+when the receiver knows the channel coefficient.
+
+The remaining article first positions this work against relevant literature. Section~\ref{sec:model}
+defines the systems, objectives and channels. Section~\ref{sec:evaluation} describes the
+implementation, experimental settings and measured results. Section~\ref{sec:conclusion}
+summarizes conclusions, limitations and future directions.
+
+\section{Related Work}
+\textbf{Semantic communication.} Qin \emph{et al.}~\cite{qin} discuss communication goals
+beyond accurate bit recovery and identify the difficulty of defining semantic performance.
+DeepSC~\cite{deepsc} implements a Transformer-based semantic system for text. It motivates
+end-to-end, meaning-oriented objectives, but its sentence-level task and metrics cannot
+be transferred directly to images. Our system instead measures visual-feature consistency
+and perceptual similarity, without claiming language understanding or a task-only receiver.
+
+\textbf{Deep JSCC for images.} Bourtsoulatze \emph{et al.}~\cite{jscc} map images directly
+to complex channel symbols through an encoder/channel/decoder pipeline and study graceful
+degradation under channel mismatch. Our B model follows that general principle, with a
+four-stage CNN, GDN and residual blocks. Its dimensions, training schedule and baselines
+are specific to this implementation; published numerical results are not reproduced here.
+
+\textbf{Perceptual evaluation.} LPIPS~\cite{lpips} uses deep visual features to measure
+perceptual distance. Blau and Michaeli~\cite{tradeoff} formalize a distinction between
+distortion and perceptual quality. These motivate reporting several metrics rather than
+maximizing PSNR alone. Our LPIPS/PSNR comparison is empirical and does not measure a
+theoretical perception-distortion frontier. Frozen classifier and CLIP similarities are
+additional proxies, not proof that every scene detail is preserved.
+
+\textbf{Video.} DVST~\cite{dvst} uses temporal feature context and adaptive transmission
+to exploit redundancy between frames. Our video system processes each frame
+independently. This design lets us compare the three methods on identical frames,
+but leaves temporal redundancy unexploited.
+\clearpage
+
+\section{System Model and Proposed Approach}\label{sec:model}
+\subsection{Source, budget and power constraints}
+An image $x\in[0,1]^{3\times H\times W}$ is mapped to $k$ complex channel uses. We define
+\[
+\rho=\frac{k}{3HW},\qquad
+\tilde z=\sqrt{kP}\frac{z}{\|z\|_2},\qquad P=1.
+\]
+The constraint gives average transmit power one per complex symbol for each image.
+The ratios $1/24$ and $1/12$ are channel-use budgets, not compressed-file-size ratios.
+At 256$\times$256 RGB, they correspond to 8,192 and 16,384 complex uses respectively.
+The learned symbols are continuous; no explicit digital bitstream or QAM quantization
+is applied to the neural bottleneck.
+
+\fig{systems}{The three implemented approaches. A uses JPEG or a pretrained learned source codec with LDPC/QAM delivery abstraction. B/C share a neural architecture and channel normalization. Their final boxes denote training objectives; inference ends at reconstruction.}{0.24}
+
+\subsection{System A: separate source and channel coding}
+For still images, JPEG and a pretrained CompressAI hyperprior codec are evaluated.
+Given a modulation/coding setting (MCS), the source codec chooses its highest tested
+quality whose encoded bitstream fits the available information-bit budget. Six MCS are
+used: BPSK-1/2, QPSK-1/2, QPSK-3/4, 16-QAM-1/2, 16-QAM-3/4 and 64-QAM-3/4.
+
+Sionna simulations provide cached codeword BLER values for 5G LDPC with 6,144 coded bits.
+Only complete codewords that fit the symbol budget are counted. For $N$ independent
+codewords with error probability $p$, the stream-delivery model is
+\[
+\Pr(\mathrm{delivery})=(1-p)^N.
+\]
+Each evaluation draw accepts the whole stream or declares loss; corrupted streams are
+not passed to JPEG. Still-image loss displays a constant ImageNet-mean image. Framewise
+video repeats the last delivered frame, using the mean image before the first delivery.
+This is a \textbf{link-level abstraction}, not a fresh bit-level LDPC simulation of every
+compressed file. Finite BLER sampling cannot establish exactly zero error probability.
+\clearpage
+
+\subsection{Systems B and C: shared transceiver, different objectives}
+Both systems use four downsampling stages of convolution, GDN and residual blocks,
+width 192, followed by a bottleneck projection and a mirrored decoder. At ratios 1/24
+and 1/12 the real bottleneck widths are 64 and 128; parameter counts are 11,353,795
+and 11,575,043. Consecutive pairs of real latent values form complex symbols.
+
+For B, the loss is $\mathcal L_B=\mathrm{MSE}(x,\hat x)$. C starts from matching-budget,
+matching-training-SNR B weights and minimizes
+\[
+\mathcal L_C=\|x-\hat x\|_1+\mathrm{LPIPS}_{\mathrm{VGG}}(x,\hat x)
++0.1\bigl[1-\cos(\phi(x),\phi(\hat x))\bigr],
+\]
+where $\phi$ is frozen ResNet-50. The completed models use no discriminator or task loss.
+The frozen loss networks are unnecessary for reconstruction at inference. C shares the
+architecture with B, but receives additional training; this is not an equal-compute
+ablation isolating only the loss function.
+
+\subsection{AWGN and the fading receiver}
+During core training and testing,
+\[
+y=\tilde z+w,\qquad w\sim\mathcal{CN}(0,\sigma^2),\qquad
+\sigma^2=10^{-\mathrm{SNR}_{dB}/10}.
+\]
+Real and imaginary noise components each have variance $\sigma^2/2$. Training SNR
+sets the channel noise; it is not a separate encoder/decoder conditioning input.
+
+For block Rayleigh fading, the received signal is
+\[
+y=h\tilde z+w,\quad h\sim\mathcal{CN}(0,1),\qquad
+\hat z=\frac{h^*y}{|h|^2+\sigma^2}.
+\]
+One coefficient is constant over an image transmission and independent between draws.
+The receiver assumes \textbf{perfect channel knowledge} and applies MMSE equalization.
+Average SNR is transmit power divided by noise variance; instantaneous receive SNR
+varies with $|h|^2$. Pilot overhead and channel-estimation errors are not modeled.
+No weights are retrained for this test.
+
+\subsection{Framewise video operation}
+The image encoder/channel/decoder is applied independently to each video frame.
+Each system uses the same source frames, resolution and per-frame $\rho$. The models
+have no temporal state, key-frame prediction or learned inter-frame coding. Therefore,
+the experiment measures framewise transmission quality rather than temporal compression gain.
+\clearpage
+
+\section{Implementation and Performance Evaluation}\label{sec:evaluation}
+\subsection{Environment, datasets and training protocol}
+The implementation uses Python 3.12, PyTorch 2.9.1 with CUDA 12.8, torchvision 0.24.1,
+LPIPS 0.1.4 and OpenCLIP 3.3.0. The $1/24$ runs used an RTX 4060 with 8 GB of VRAM. The $1/12$ models were trained on a second computer.
+Model/configuration and evaluation-source hashes accompany the saved results.
+
+\begin{center}\small\begin{tabular}{@{}p{32mm}p{\dimexpr\linewidth-37mm}@{}}\toprule
+Setting & Value / procedure\\\midrule
+Training data & DIV2K 800 images, prepared as 12,380 tiles; random 256$\times$256 crops and flips.\\
+Validation & Separate split, 1,595 tiles; center crops and fixed channel seeds.\\
+Optimization & Float32 Adam, LR $10^{-4}$, microbatch 8, accumulation 2, effective batch 16, seed 0.\\
+Reduced schedule & Up to 10k B / 5k C updates; scheduled LR $\times0.1$ at 80\% of each cap.\\
+Selection / stopping & Lowest validation objective; validation every 1k B / 500 C; checkpoint every 500. Four stale checks can stop after 4k B / 2k C; meaningful improvement 0.5\%. Plateau LR halves after two stale checks, floor $10^{-6}$.\\
+Image test & Kodak 24 native-size images; 31 SNRs, $-5$ to 25 dB in 1 dB steps; ten draws; full metrics, batch one.\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{center}\small\begin{tabular}{@{}llrrl@{}}\toprule
+Budget & Train SNR & B updates & C updates & Initialization\\\midrule
+$1/24$ & 7 dB & 46,000 & 5,000 & B scratch; C from B\\
+$1/24$ & 1 dB & 10,000 & 5,000 & B from B7; C from B1\\
+$1/24$ & 13 dB & 10,000 & 5,000 & B from B7; C from B13\\
+$1/24$ & Uniform 0--20 & 10,000 & 5,000 & B from B7; C from matching B\\
+$1/12$ & 7 dB & 10,000 & 5,000 & B scratch; C from B7\\\bottomrule
+\end{tabular}\end{center}
+Counts are additional updates within each run; fine-tunes inherit earlier training.
+All selected checkpoints are at the final saved update. Across ten runs, training
+totalled 111,000 updates. The $1/24$ B7 run stopped after 46,000 updates on a
+150,000-update schedule, with validation every 2,000 updates. The other runs
+used the shorter schedules in the table. Only 7 dB was tested as a training
+condition at $1/12$.
+\clearpage
+
+\subsection{Metrics, aggregation and uncertainty}
+For RGB values in $[0,1]$, $\mathrm{PSNR}=10\log_{10}(1/\mathrm{MSE})$.
+Reported PSNR averages individual reconstruction scores, not a logarithm of pooled MSE.
+\begin{center}\small\begin{tabular}{@{}p{32mm}p{\dimexpr\linewidth-37mm}@{}}\toprule
+Metric & Meaning\\\midrule
+PSNR $\uparrow$ & Pixel fidelity, expressed in dB; not bit-error rate.\\
+SSIM / MS-SSIM $\uparrow$ & Local structural similarity at one or several scales.\\
+LPIPS-Alex $\downarrow$ & Perceptual distance using AlexNet features; training instead uses VGG features.\\
+Top-1 agreement $\uparrow$ & Frozen ConvNeXt-Tiny predicts the same class for source and reconstruction.\\
+Top-5 agreement $\uparrow$ & Source top-1 prediction appears in the reconstruction's top five.\\
+Classifier KL $\downarrow$ & $D_{\rm KL}(p(x)\|p(\hat x))$ between frozen classifier distributions.\\
+CLIP cosine $\uparrow$ & Image-embedding consistency from OpenAI-weighted ViT-B/32 with QuickGELU.\\\bottomrule
+\end{tabular}\end{center}
+The semantic training network is ResNet-50, whereas the evaluation classifier is
+ConvNeXt-Tiny. Nevertheless, these are pretrained-model proxies: agreement can preserve
+an incorrect prediction. No ground-truth Kodak class labels or human semantic judgments
+are used. Reconstructions are quantized to 8-bit RGB before scoring; demonstration
+MP4 encoding is applied afterward.
+
+Image means average ten draws per image and then weight the 24 images equally.
+Paired 95\% percentile bootstrap intervals use 20,000 resamples of image means, seed
+20261108. They do not treat 240 outcomes as independent images or quantify training-seed
+variation. Video averages frames/draws within each clip, then weights three clips equally.
+No interval based on independent adjacent frames is claimed.
+
+\fig{training}{B7 and C7 validation histories at 1/24. The separate MSE and composite-loss axes cannot be compared numerically. Both objectives improve; C begins from B's learned mapping.}{0.25}
+Figure~\ref{fig:training} documents optimization, but reaching a cap is not evidence of
+convergence. A separate validation set reduces overfitting risk without eliminating it.
+Tiles share source-image content, and only one training seed is used. Test comparisons
+therefore remain separate from validation-based checkpoint selection.
+\clearpage
+
+\subsection{Image quality at channel-use ratio 1/24}
+\fig{video_image_quality_vs_snr_r1-24}{Kodak A/B7/C7 means across test SNR. For each SNR, the JPEG descriptive envelope selects one MCS by dataset-mean PSNR and reuses it for every metric. This is optimistic test-set selection, not a deployed adaptation policy.}{0.48}
+Figure~\ref{fig:video_image_quality_vs_snr_r1-24} shows a trade-off: C generally lowers
+LPIPS and raises CLIP, whereas B preserves more accurate pixels. At 7 dB, B/C obtain
+PSNR 28.60/27.06 dB and LPIPS 0.199/0.146, a 26.5\% perceptual-distance reduction.
+The paired PSNR difference is $-1.5424$ dB, 95\% interval $[-1.6157,-1.4670]$;
+the LPIPS difference is $-0.0528$, interval $[-0.0609,-0.0441]$.
+
+Classifier agreement changes by only 0.42 percentage points at 7 dB, with a paired
+interval spanning zero. This small set does not resolve an agreement gain. The apparent
+peak near training SNR and non-monotonic proxy scores also discourage interpreting
+only one operating point.
+
+JPEG's selected envelope at 7 dB has PSNR 26.55 dB and LPIPS 0.330. The pretrained
+CompressAI baseline, evaluated separately with the same MCS-selection rule, reaches
+28.82 dB and 0.339 at 7 dB, and 31.07 dB and 0.245 at 13 dB. Thus conventional
+source/channel separation remains competitive and can win on pixel fidelity; the
+learned approach is not uniformly superior. All baseline score tables are retained.
+\clearpage
+
+\subsection{The second budget and unequal training exposure}
+\fig{video_image_quality_vs_snr_r1-12}{Kodak results at 1/12. The two neural models are trained at 7 dB and evaluated over the full test-SNR range.}{0.46}
+\begin{center}\small\begin{tabular}{@{}llrrrr@{}}\toprule
+Budget & Method & PSNR $\uparrow$ & LPIPS $\downarrow$ & CLIP $\uparrow$ & Agree.\ (\%) $\uparrow$\\\midrule
+\BudgetRows
+\bottomrule\end{tabular}\end{center}
+The table gives Kodak means at 7 dB. At 1/12, C reduces LPIPS by 29.3\% and loses
+0.47 dB PSNR (Figure~\ref{fig:video_image_quality_vs_snr_r1-12}). The paired LPIPS
+difference is $-0.1125$, interval $[-0.1223,-0.1019]$; the PSNR difference is
+$-0.4692$ dB, interval $[-0.5719,-0.3743]$.
+
+The larger budget does not improve these observed neural scores over 1/24. B bases
+received 10k versus 46k updates, so the comparison confounds bandwidth with training
+exposure. It is not an optimized rate-distortion frontier. JPEG benefits from the
+larger bit budget and beats the 1/12 neural pair on several measures at clean channels.
+\clearpage
+
+\subsection{Budget dependence, cliff behavior and SNR mismatch}
+\fig{video_image_quality_vs_budget_snr7}{Image quality versus channel-use budget at test SNR 7 dB. The models at the two budgets received different numbers of training updates.}{0.43}
+Figure~\ref{fig:video_image_quality_vs_budget_snr7} makes the confound visible rather
+than assuming that a larger neural bottleneck must rank higher. Matching total training
+compute would be needed to study bandwidth alone.
+\fig{cliff}{Fixed JPEG MCS settings versus B7/C7 at 1/24. The conventional transitions depend on the measured BLER and whole-stream acceptance rule.}{0.25}
+Figure~\ref{fig:cliff} isolates the digital cliff hidden by an adaptive envelope.
+The neural curves degrade more gradually in this tested range. This does not establish
+an advantage over all digital schemes: retransmission, progressive coding and alternative
+concealment are outside the comparison.
+\clearpage
+
+\fig{snr_mismatch}{Training-SNR versus test-SNR heatmaps for all eight 1/24 models. Color limits are shared within each metric; brighter means better, including the inverted LPIPS scale.}{0.48}
+Figure~\ref{fig:snr_mismatch} compares training at 1, 7, 13 dB and uniformly sampled
+0--20 dB. Random-SNR training exposes each sample to a sampled channel noise level;
+it does not make the network a variable-rate or SNR-conditioned architecture.
+At test SNR 7 dB, random-SNR B/C obtain PSNR 28.85/27.29 dB and LPIPS 0.199/0.140.
+The robustness pattern depends on the objective and operating condition.
+
+\subsection{Inspecting source and received images}
+\fig{visual_kodim23}{Kodak 23 source and actual first-draw reconstructions at 1, 7 and 13 dB, 1/24. JPEG uses recorded delivery outcomes and the PSNR-selected MCS. Neural images are saved evaluator outputs.}{0.36}
+Figure~\ref{fig:visual_kodim23} shows how texture, exact pixels and apparent structure
+can diverge. Kodak 04/14/23 were fixed as examples before comparing scores; the complete
+three-image panels remain in the source assets. JPEG panels are regenerated with the
+same bit-budget rule, so library versions can affect exact bytes. Single images do not
+replace aggregate metrics or establish factual preservation.
+\clearpage
+
+\subsection{Framewise video: scenarios and results}
+\begin{center}\small\begin{tabular}{@{}p{32mm}p{\dimexpr\linewidth-37mm}@{}}\toprule
+Setting & Video experiment\\\midrule
+Clips & UVG~\cite{uvg} Beauty, HoneyBee and ShakeNDry; first 60 prepared frames each.\\
+Timing / size & 30 fps, two seconds per clip, 480$\times$256 RGB, identical for A/B/C.\\
+Preparation & Every fourth 120 fps source frame; BT.709 conversion and central crop to 960$\times$512; LANCZOS downsampling.\\
+Channel / models & AWGN at $-5,1,7,13,19,25$ dB; two draws; B7/C7 at both budgets, full metrics.\\
+JPEG baseline & Six fixed LDPC/QAM MCS; last-delivered-frame concealment; same per-frame symbol budget.\\\bottomrule
+\end{tabular}\end{center}
+\fig{video_quality_vs_snr_r1-24}{Framewise video at 1/24, equal weight per clip after averaging frames and draws. JPEG uses one aggregate-PSNR-selected MCS per SNR across all clips and metrics.}{0.46}
+Figure~\ref{fig:video_quality_vs_snr_r1-24} reproduces the perceptual-versus-pixel
+trade-off on video content. At 7 dB, C lowers LPIPS by 24.4\% and loses 1.39 dB PSNR.
+This is an inference-only extension: the image models are not retrained on video.
+The four neural models contribute 8,640 scored frames; JPEG contributes 25,920 outcomes.
+\clearpage
+
+\fig{video_quality_vs_snr_r1-12}{Framewise video at 1/12 with the B7 and C7 checkpoints. Conventional coding remains competitive at cleaner channels.}{0.46}
+\begin{center}\small\begin{tabular}{@{}llrrrrr@{}}\toprule
+Budget & Method & PSNR & SSIM & LPIPS & CLIP & Agree.\ (\%)\\\midrule
+\VideoRows
+\bottomrule\end{tabular}\end{center}
+The table summarizes video at 7 dB. At 1/12, C lowers LPIPS by 30.8\% and loses
+0.54 dB PSNR (Figure~\ref{fig:video_quality_vs_snr_r1-12}). Conventional JPEG has
+the highest PSNR at this point, while C has higher CLIP and classifier consistency.
+The latter are not labelled semantic accuracy.
+
+Three short clips and two noise draws provide limited scene and channel coverage.
+Consecutive frames are correlated; they are not independent experimental replications.
+No human rating, temporal-stability metric or learned temporal bitrate gain is claimed.
+\clearpage
+
+\plate{video_demo_beauty}{Beauty, 1/24, 7 dB: source/JPEG/B/C, frame 31 of the first draw. The MCS shown is selected by aggregate PSNR.}{0.30}
+\plate{video_demo_honeybee}{HoneyBee, 1/12, 1 dB, with the same layout and reporting rules. This tests another content type and a mismatched test SNR.}{0.30}
+Figures~\ref{fig:video_demo_beauty} and~\ref{fig:video_demo_honeybee} are stills from
+18 accompanying labeled MP4 demonstrations. All decode to 60 frames at 30 fps.
+Playback timing does not demonstrate real-time inference. Metrics use the pre-MP4
+reconstructions; additional display compression can change appearance slightly.
+\clearpage
+
+\subsection{Channel mismatch under Rayleigh fading}
+\fig{fading_awgn_vs_rayleigh}{AWGN-trained B7/C7 at 1/24, tested under AWGN and block Rayleigh fading with perfect receiver CSI/MMSE. Each curve uses 24 Kodak images, six SNRs and ten draws.}{0.48}
+\begin{center}\small\begin{tabular}{@{}llrrrr@{}}\toprule
+Model & Channel & PSNR $\uparrow$ & LPIPS $\downarrow$ & CLIP $\uparrow$ & Agree.\ (\%) $\uparrow$\\\midrule
+\FadingRows
+\bottomrule\end{tabular}\end{center}
+At 7 dB, Figure~\ref{fig:fading_awgn_vs_rayleigh} and the table show a PSNR loss
+of 1.66 dB for B and 2.12 dB for C. C still has lower LPIPS under fading (0.227 versus
+0.275), alongside lower PSNR. This is a channel-mismatch result, not a fading-optimized model.
+Rayleigh and MMSE do not worsen every metric at every SNR; receiver attenuation and
+random fading affect low-SNR behavior differently from the AWGN receiver.
+
+The 2,880 new Rayleigh outputs are compared with matching subsets of existing AWGN
+scores. There is no conventional Rayleigh baseline in this experiment.
+\clearpage
+
+\begin{center}\small\begin{tabular}{@{}llrr@{}}\toprule
+Model & Metric & Rayleigh $-$ AWGN & Paired 95\% interval\\\midrule
+\FadingCIRows
+\bottomrule\end{tabular}\end{center}
+At 7 dB these image-bootstrap intervals support lower PSNR and higher LPIPS under
+fading for both models. The resampling procedure averages ten draws within each image
+before resampling 24 images. It excludes training-seed uncertainty and does not characterize
+rare fading tails reliably.
+\fig{fading_distribution_snr7}{Empirical score distributions at 7 dB across 240 reconstructions per curve. Variation combines image content and channel draws; this is not a universal outage estimate.}{0.25}
+Figure~\ref{fig:fading_distribution_snr7} shows the wider spread and poor outcomes that
+an average can hide. Perfect channel knowledge remains an idealization; estimation errors
+and pilot cost could change results.
+\fig{fading_visual_kodim23}{Predetermined Kodak 23: source, B/AWGN, B/Rayleigh, C/AWGN, C/Rayleigh. Rows are 1, 7 and 13 dB, first draw. A draw index does not identify identical physical noise across channel laws.}{0.36}
+In Figure~\ref{fig:fading_visual_kodim23}, one favorable fading draw can outperform
+an AWGN example despite worse mean performance. This is why examples are kept separate
+from claims about aggregate robustness.
+\clearpage
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+We compared separated coding, pixel-oriented JSCC and
+perceptual/semantic fine-tuning under explicit simulated channel-use and power constraints.
+Across the main image and framewise video comparisons, C improves perceptual and visual
+consistency scores while reducing pixel fidelity. Conventional coding remains competitive,
+and can outperform learned transmission at cleaner channels. The fading test
+demonstrates sensitivity to channel mismatch under perfect receiver CSI/MMSE.
+
+The results do not establish general semantic understanding, physical radio performance or
+temporal neural compression. The three-way comparison depends on the conventional
+BLER abstraction, all-or-nothing stream acceptance and declared concealment rules.
+
+Training budgets were restricted by the compute resources available on home computers.
+The 1/24 base received more updates than the 1/12 base, C received extra fine-tuning,
+and only one training seed was used. Matched-compute baselines and a continued-MSE
+control would strengthen causal attribution to the semantic objective. More scenes,
+longer video, more fading draws and human/task-labelled evaluations would improve coverage.
+
+Temporal prediction or recurrent semantic coding is the natural next extension, compared
+against framewise transmission and H.264 at equal channel-use budget. H.264 code support
+exists, but no H.264 measurement is included here. Rayleigh-aware training, imperfect CSI
+and pilot accounting would make the fading study more realistic. Target-device latency
+must be measured before claiming a live image/video application.
+
+\subsection*{Reproducibility and deployment material}
+Selected Float32 weights occupy about 43.3 MiB at 1/24 and 44.2 MiB at 1/12 and load
+on another compatible computer without retraining. The frozen training-loss networks
+are not required for reconstruction. Activation memory and latency still depend on
+resolution and hardware; no target-laptop frame rate has been measured.
+
+The repository contains the model configurations, evaluation code, summary
+tables and LaTeX source. The release archives contain the selected checkpoints
+and per-transmission scores. The training code used revision \texttt{d4bdbcf}.
+The video and fading protocols record the input and checkpoint hashes, and the
+completion records identify the evaluation sources used for the measurements.
+\clearpage
+
+\begin{thebibliography}{9}\small
+\bibitem{qin} Z. Qin, X. Tao, J. Lu, W. Tong, and G. Y. Li, ``Semantic communications: Principles and challenges,'' arXiv:2201.01389, 2022. [Online]. Available: \url{https://arxiv.org/abs/2201.01389}
+\bibitem{deepsc} H. Xie, Z. Qin, G. Y. Li, and B.-H. Juang, ``Deep learning enabled semantic communication systems,'' \emph{IEEE Trans. Signal Process.}, vol. 69, pp. 2663--2675, 2021, doi: 10.1109/TSP.2021.3071210.
+\bibitem{jscc} E. Bourtsoulatze, D. B. Kurka, and D. G\"und\"uz, ``Deep joint source-channel coding for wireless image transmission,'' \emph{IEEE Trans. Cogn. Commun. Netw.}, 2019, doi: 10.1109/TCCN.2019.2919300. [Online]. Available: \url{https://arxiv.org/abs/1809.01733}
+\bibitem{lpips} R. Zhang, P. Isola, A. A. Efros, E. Shechtman, and O. Wang, ``The unreasonable effectiveness of deep features as a perceptual metric,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2018. [Online]. Available: \url{https://arxiv.org/abs/1801.03924}
+\bibitem{tradeoff} Y. Blau and T. Michaeli, ``The perception-distortion tradeoff,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2018, pp. 6228--6237, doi: 10.1109/CVPR.2018.00652.
+\bibitem{dvst} S. Wang \emph{et al.}, ``Wireless deep video semantic transmission,'' arXiv:2205.13129, 2022. [Online]. Available: \url{https://arxiv.org/abs/2205.13129}
+\bibitem{uvg} Ultra Video Group, Tampere University, ``UVG test sequences.'' Accessed: Nov. 8, 2026. [Online]. Available: \url{https://ultravideo.fi/}
+\end{thebibliography}

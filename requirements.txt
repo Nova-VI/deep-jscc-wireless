@@ -1,0 +1,17 @@
+# Install PyTorch and torchvision first. Install CompressAI separately (see README).
+sionna-no-rt==2.2.0
+numpy>=2.2.6
+lpips==0.1.4
+pytorch-msssim==1.0.0
+open_clip_torch==3.3.0
+pandas>=2.2
+tabulate>=0.9
+pyyaml>=6.0
+matplotlib>=3.9
+scipy>=1.13
+pillow>=10
+py7zr>=0.22
+imageio-ffmpeg>=0.5
+tqdm>=4.66
+einops>=0.8
+torch-geometric>=2.5

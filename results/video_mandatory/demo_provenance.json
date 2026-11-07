@@ -1,0 +1,164 @@
+[
+  {
+    "rho": "1/24",
+    "clip": "Beauty",
+    "snr": 1,
+    "mcs": "qpsk-1/2",
+    "file": "demos\\r1-24\\Beauty_snr1.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/24",
+    "clip": "Beauty",
+    "snr": 7,
+    "mcs": "16qam-1/2",
+    "file": "demos\\r1-24\\Beauty_snr7.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/24",
+    "clip": "Beauty",
+    "snr": 13,
+    "mcs": "16qam-3/4",
+    "file": "demos\\r1-24\\Beauty_snr13.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/24",
+    "clip": "HoneyBee",
+    "snr": 1,
+    "mcs": "qpsk-1/2",
+    "file": "demos\\r1-24\\HoneyBee_snr1.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/24",
+    "clip": "HoneyBee",
+    "snr": 7,
+    "mcs": "16qam-1/2",
+    "file": "demos\\r1-24\\HoneyBee_snr7.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/24",
+    "clip": "HoneyBee",
+    "snr": 13,
+    "mcs": "16qam-3/4",
+    "file": "demos\\r1-24\\HoneyBee_snr13.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/24",
+    "clip": "ShakeNDry",
+    "snr": 1,
+    "mcs": "qpsk-1/2",
+    "file": "demos\\r1-24\\ShakeNDry_snr1.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/24",
+    "clip": "ShakeNDry",
+    "snr": 7,
+    "mcs": "16qam-1/2",
+    "file": "demos\\r1-24\\ShakeNDry_snr7.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/24",
+    "clip": "ShakeNDry",
+    "snr": 13,
+    "mcs": "16qam-3/4",
+    "file": "demos\\r1-24\\ShakeNDry_snr13.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "Beauty",
+    "snr": 1,
+    "mcs": "bpsk-1/2",
+    "file": "demos\\r1-12\\Beauty_snr1.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "Beauty",
+    "snr": 7,
+    "mcs": "16qam-1/2",
+    "file": "demos\\r1-12\\Beauty_snr7.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "Beauty",
+    "snr": 13,
+    "mcs": "16qam-3/4",
+    "file": "demos\\r1-12\\Beauty_snr13.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "HoneyBee",
+    "snr": 1,
+    "mcs": "bpsk-1/2",
+    "file": "demos\\r1-12\\HoneyBee_snr1.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "HoneyBee",
+    "snr": 7,
+    "mcs": "16qam-1/2",
+    "file": "demos\\r1-12\\HoneyBee_snr7.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "HoneyBee",
+    "snr": 13,
+    "mcs": "16qam-3/4",
+    "file": "demos\\r1-12\\HoneyBee_snr13.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "ShakeNDry",
+    "snr": 1,
+    "mcs": "bpsk-1/2",
+    "file": "demos\\r1-12\\ShakeNDry_snr1.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "ShakeNDry",
+    "snr": 7,
+    "mcs": "16qam-1/2",
+    "file": "demos\\r1-12\\ShakeNDry_snr7.mp4",
+    "frames": 60,
+    "fps": 30
+  },
+  {
+    "rho": "1/12",
+    "clip": "ShakeNDry",
+    "snr": 13,
+    "mcs": "16qam-3/4",
+    "file": "demos\\r1-12\\ShakeNDry_snr13.mp4",
+    "frames": 60,
+    "fps": 30
+  }
+]

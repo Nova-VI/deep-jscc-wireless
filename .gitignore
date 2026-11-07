@@ -1,0 +1,63 @@
+# Local Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Downloaded datasets, training outputs, and logs
+/data/
+/runs/
+/logs/
+*.pt
+*.pth
+*.ckpt
+
+# Bulky or machine-specific experiment outputs; keep figures, tables, and BLER cache
+/results/kodak/
+/results/uvg*/
+/results/examples/
+/results/videos/
+/results/video_mandatory/uvg30/
+/results/video_mandatory/videos/
+/results/video_mandatory/demos/
+/results/rayleigh_bonus/kodak/
+/results/rayleigh_bonus/examples/
+/results/rayleigh_bonus/reference_awgn/
+/results/pilot.json
+/results/pilot_training.json
+/results/**/*.part
+
+# Local credentials and editor / OS files
+.env
+.env.*
+!.env.example
+.aws/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+
+# Local artifacts
+/.local/
+/exports/
+
+/tmp/
+/output/
+*.zip
+*.safetensors
+*.onnx
+*.part
+*.log
+/report/*.aux
+/report/*.out
+/results/video_mandatory/separate/
